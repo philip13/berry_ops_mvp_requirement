@@ -1,0 +1,196 @@
+
+<h2 class="sr-only">Formulario interactivo para registrar un nuevo viaje de empaque en Berry ERP</h2>
+<style>
+  .shell { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 14px; }
+  .form-card { background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 20px; }
+  .form-header { display:flex; align-items:center; gap:10px; margin-bottom:18px; padding-bottom:14px; border-bottom:0.5px solid var(--color-border-tertiary); }
+  .form-header-icon { width:36px; height:36px; border-radius:var(--border-radius-md); background:var(--color-background-success); display:flex; align-items:center; justify-content:center; color:var(--color-text-success); font-size:18px; }
+  .form-title { font-size:15px; font-weight:500; color:var(--color-text-primary); margin:0; }
+  .form-subtitle { font-size:12px; color:var(--color-text-secondary); margin:2px 0 0; }
+  .field { margin-bottom:14px; }
+  .field label { display:block; font-size:12px; font-weight:500; color:var(--color-text-secondary); margin-bottom:5px; }
+  .fruit-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .fruit-btn { padding:10px 6px; border-radius:var(--border-radius-md); border:0.5px solid var(--color-border-tertiary); background:var(--color-background-primary); cursor:pointer; text-align:center; transition:all .12s; font-size:12px; color:var(--color-text-secondary); }
+  .fruit-btn:hover { background:var(--color-background-secondary); }
+  .fruit-btn.selected { background:var(--color-background-success); color:var(--color-text-success); border-color:var(--color-border-success); font-weight:500; }
+  .fruit-icon { font-size:20px; display:block; margin-bottom:3px; }
+  .tipo-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tipo-btn { padding:10px; border-radius:var(--border-radius-md); border:0.5px solid var(--color-border-tertiary); background:var(--color-background-primary); cursor:pointer; text-align:left; transition:all .12s; }
+  .tipo-btn:hover { background:var(--color-background-secondary); }
+  .tipo-btn.selected { background:var(--color-background-info); border-color:var(--color-border-info); }
+  .tipo-btn.selected .tipo-label { color:var(--color-text-info); font-weight:500; }
+  .tipo-btn.selected .tipo-sub { color:var(--color-text-info); opacity:.8; }
+  .tipo-label { font-size:13px; font-weight:500; color:var(--color-text-primary); display:block; }
+  .tipo-sub { font-size:11px; color:var(--color-text-secondary); display:block; margin-top:2px; }
+  .qty-row { display:flex; align-items:center; gap:10px; }
+  .qty-row input { flex:1; font-size:18px; font-weight:500; text-align:center; }
+  .qty-btn { width:36px; height:36px; border-radius:var(--border-radius-md); border:0.5px solid var(--color-border-secondary); background:var(--color-background-primary); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--color-text-primary); flex-shrink:0; }
+  .qty-btn:hover { background:var(--color-background-secondary); }
+  .preview-box { background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:12px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; }
+  .preview-label { font-size:12px; color:var(--color-text-secondary); }
+  .preview-calc { font-size:13px; color:var(--color-text-secondary); }
+  .preview-total { font-size:20px; font-weight:500; color:var(--color-text-primary); }
+  .preview-tag { font-size:11px; font-weight:500; background:var(--color-background-success); color:var(--color-text-success); border-radius:99px; padding:2px 8px; }
+  .btn-confirm { width:100%; padding:11px; border-radius:var(--border-radius-md); border:none; background:var(--color-text-primary); color:var(--color-background-primary); font-size:14px; font-weight:500; cursor:pointer; transition:opacity .12s; }
+  .btn-confirm:hover { opacity:.88; }
+  .btn-confirm:disabled { opacity:.4; cursor:not-allowed; }
+  .audit-note { font-size:11px; color:var(--color-text-tertiary); text-align:center; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:4px; }
+  .success-state { display:none; text-align:center; padding:24px 0; }
+  .success-icon { font-size:32px; color:var(--color-text-success); margin-bottom:8px; }
+  .success-msg { font-size:15px; font-weight:500; color:var(--color-text-primary); margin-bottom:4px; }
+  .success-sub { font-size:13px; color:var(--color-text-secondary); }
+  .success-detail { background:var(--color-background-success); border-radius:var(--border-radius-md); padding:10px 14px; margin:12px 0; text-align:left; font-size:13px; color:var(--color-text-success); }
+  .btn-nuevo { width:100%; padding:9px; border-radius:var(--border-radius-md); border:0.5px solid var(--color-border-secondary); background:transparent; color:var(--color-text-primary); font-size:13px; cursor:pointer; margin-top:8px; }
+</style>
+
+<div class="shell">
+  <div class="form-card">
+
+    <div class="form-header">
+      <div class="form-header-icon"><i class="ti ti-truck-delivery" aria-hidden="true"></i></div>
+      <div>
+        <p class="form-title">Registrar nuevo viaje de empaque</p>
+        <p class="form-subtitle">Entrada al inventario — operador: Juan</p>
+      </div>
+    </div>
+
+    <div id="form-body">
+      <div class="field">
+        <label>Tipo de fruta</label>
+        <div class="fruit-grid">
+          <button class="fruit-btn selected" onclick="selectFruta(this,'Zarzamora',200)">
+            <span class="fruit-icon">🫐</span>Zarzamora
+          </button>
+          <button class="fruit-btn" onclick="selectFruta(this,'Frambuesa',60)">
+            <span class="fruit-icon">🍓</span>Frambuesa
+          </button>
+          <button class="fruit-btn" onclick="selectFruta(this,'Arándano',150)">
+            <span class="fruit-icon">🫐</span>Arándano
+          </button>
+          <button class="fruit-btn" onclick="selectFruta(this,'Mora azul',30)">
+            <span class="fruit-icon">🍒</span>Mora azul
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Tipo de empaque</label>
+        <div class="tipo-grid">
+          <button class="tipo-btn selected" onclick="selectTipo(this,'Clam')">
+            <span class="tipo-label">Clam</span>
+            <span class="tipo-sub">Unidades individuales</span>
+          </button>
+          <button class="tipo-btn" onclick="selectTipo(this,'Carton')">
+            <span class="tipo-label">Carton</span>
+            <span class="tipo-sub">Paquetes / cajas</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Cantidad que llegó en este viaje</label>
+        <div class="qty-row">
+          <button class="qty-btn" onclick="changeQty(-10)" aria-label="Restar 10">−</button>
+          <input type="number" id="qty-input" value="100" min="1" step="10" oninput="recalc()">
+          <button class="qty-btn" onclick="changeQty(10)" aria-label="Sumar 10">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Notas (opcional)</label>
+        <input type="text" placeholder="Ej. Proveedor García, lote #24" style="width:100%; box-sizing:border-box;">
+      </div>
+
+      <div class="preview-box">
+        <div>
+          <div class="preview-label">Nuevo total en inventario</div>
+          <div class="preview-calc" id="calc-text">200 (hay) + 100 (este viaje)</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="preview-total" id="total-display">300</div>
+          <div class="preview-tag" id="stock-tag">Clams · Zarzamora</div>
+        </div>
+      </div>
+
+      <button class="btn-confirm" id="btn-confirm" onclick="confirmar()">
+        <i class="ti ti-check" aria-hidden="true"></i> Confirmar entrada
+      </button>
+
+      <div class="audit-note">
+        <i class="ti ti-shield-check" style="font-size:13px;" aria-hidden="true"></i>
+        Se registrará con hora exacta y usuario Juan
+      </div>
+    </div>
+
+    <div class="success-state" id="success-state">
+      <div class="success-icon"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+      <div class="success-msg" id="success-msg">Entrada registrada</div>
+      <div class="success-sub" id="success-sub">El inventario se actualizó automáticamente</div>
+      <div class="success-detail" id="success-detail"></div>
+      <button class="btn-nuevo" onclick="resetForm()">+ Registrar otro viaje</button>
+      <button class="btn-nuevo" style="margin-top:4px;" onclick="sendPrompt('¿Cómo registro una venta de Zarzamora ahora que tenemos empaque disponible?')">Ver inventario actualizado ↗</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let fruta = 'Zarzamora';
+  let hay = 200;
+  let tipo = 'Clam';
+
+  function selectFruta(btn, nombre, stock) {
+    document.querySelectorAll('.fruit-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    fruta = nombre;
+    hay = stock;
+    recalc();
+  }
+
+  function selectTipo(btn, t) {
+    document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    tipo = t;
+    recalc();
+  }
+
+  function changeQty(delta) {
+    const inp = document.getElementById('qty-input');
+    const v = Math.max(1, (parseInt(inp.value) || 0) + delta);
+    inp.value = v;
+    recalc();
+  }
+
+  function recalc() {
+    const qty = Math.max(0, parseInt(document.getElementById('qty-input').value) || 0);
+    const total = hay + qty;
+    document.getElementById('calc-text').textContent = hay + ' (hay) + ' + qty + ' (este viaje)';
+    document.getElementById('total-display').textContent = total;
+    document.getElementById('stock-tag').textContent = tipo + 's · ' + fruta;
+    document.getElementById('btn-confirm').disabled = qty < 1;
+  }
+
+  function confirmar() {
+    const qty = parseInt(document.getElementById('qty-input').value) || 0;
+    const total = hay + qty;
+    const now = new Date();
+    const hora = now.toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
+    document.getElementById('form-body').style.display = 'none';
+    document.getElementById('success-state').style.display = 'block';
+    document.getElementById('success-msg').textContent = qty + ' ' + tipo + 's registrados';
+    document.getElementById('success-sub').textContent = fruta + ' · ' + hora + ' · Operador: Juan';
+    document.getElementById('success-detail').innerHTML =
+      '<strong>Antes:</strong> ' + hay + ' ' + tipo + 's &nbsp;→&nbsp; <strong>Ahora: ' + total + ' ' + tipo + 's</strong><br>' +
+      '<span style="font-size:11px; opacity:.8;">Movimiento #MVE-' + Math.floor(Math.random()*9000+1000) + ' guardado</span>';
+  }
+
+  function resetForm() {
+    document.getElementById('form-body').style.display = 'block';
+    document.getElementById('success-state').style.display = 'none';
+    document.getElementById('qty-input').value = 100;
+    fruta = 'Zarzamora'; hay = 200; tipo = 'Clam';
+    document.querySelectorAll('.fruit-btn').forEach((b,i) => b.classList.toggle('selected', i===0));
+    document.querySelectorAll('.tipo-btn').forEach((b,i) => b.classList.toggle('selected', i===0));
+    recalc();
+  }
+</script>

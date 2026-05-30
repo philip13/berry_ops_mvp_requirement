@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cosecha ERP — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg0: #0a0c0f;
+    --bg1: #111419;
+    --bg2: #181c23;
+    --bg3: #1f242e;
+    --bg4: #272d3a;
+    --border: rgba(255,255,255,0.07);
+    --border-hi: rgba(255,255,255,0.14);
+    --text-primary: #e8eaf0;
+    --text-secondary: #8b92a5;
+    --text-tertiary: #545c70;
+    --accent: #3dffa0;
+    --accent-dim: rgba(61,255,160,0.12);
+    --accent-mid: rgba(61,255,160,0.25);
+    --warn: #ffb340;
+    --warn-dim: rgba(255,179,64,0.12);
+    --danger: #ff5c5c;
+    --danger-dim: rgba(255,92,92,0.12);
+    --info: #5ca8ff;
+    --info-dim: rgba(92,168,255,0.12);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.12);
+    --radius: 10px;
+    --radius-lg: 16px;
+    --nav-w: 220px;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg0);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR NAV ── */
+  nav {
+    width: var(--nav-w);
+    background: var(--bg1);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: transform .3s cubic-bezier(.4,0,.2,1);
+  }
+
+  .nav-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo-mark {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -.5px;
+  }
+  .nav-logo-sub {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
+    letter-spacing: .08em;
+    margin-top: 3px;
+  }
+
+  .nav-section {
+    padding: 16px 12px 6px;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    color: var(--text-tertiary);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    margin: 2px 8px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: all .15s;
+    border: 1px solid transparent;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--bg3); color: var(--text-primary); }
+  .nav-item.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: rgba(61,255,160,0.2);
+  }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 99px;
+    padding: 1px 6px;
+    font-family: var(--font-mono);
+  }
+
+  .nav-footer {
+    margin-top: auto;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .nav-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent-dim);
+    border: 1px solid rgba(61,255,160,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--accent);
+  }
+  .nav-user-name { font-size: 13px; font-weight: 500; }
+  .nav-user-role { font-size: 10px; color: var(--accent); font-family: var(--font-mono); }
+
+  /* Role toggle */
+  .role-toggle {
+    display: flex;
+    gap: 4px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .role-btn {
+    flex: 1;
+    padding: 6px 4px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    border: 1px solid var(--border-hi);
+    background: transparent;
+    color: var(--text-secondary);
+    transition: all .15s;
+    text-align: center;
+  }
+  .role-btn.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(61,255,160,0.3); }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    margin-left: var(--nav-w);
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg1);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-title { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+  .topbar-sub { font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono); margin-top: 2px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+  .chip {
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    border: 1px solid;
+  }
+  .chip-ok { background: var(--accent-dim); color: var(--accent); border-color: rgba(61,255,160,0.25); }
+  .chip-warn { background: var(--warn-dim); color: var(--warn); border-color: rgba(255,179,64,0.25); }
+  .chip-danger { background: var(--danger-dim); color: var(--danger); border-color: rgba(255,92,92,0.25); }
+  .chip-info { background: var(--info-dim); color: var(--info); border-color: rgba(92,168,255,0.25); }
+  .chip-purple { background: var(--purple-dim); color: var(--purple); border-color: rgba(167,139,250,0.25); }
+
+  .page { padding: 28px; display: none; animation: fadeIn .2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Cards */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    transition: border-color .15s;
+  }
+  .card:hover { border-color: var(--border-hi); }
+  .card-title {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-tertiary);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* Metric cards */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .metric-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .metric-card.green::before { background: var(--accent); }
+  .metric-card.amber::before { background: var(--warn); }
+  .metric-card.red::before { background: var(--danger); }
+  .metric-card.blue::before { background: var(--info); }
+  .metric-card.purple::before { background: var(--purple); }
+  .metric-label { font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono); margin-bottom: 8px; }
+  .metric-value { font-size: 26px; font-weight: 800; color: var(--text-primary); line-height: 1; }
+  .metric-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 6px; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text-tertiary);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg3); color: var(--text-primary); }
+  .td-strong { font-weight: 600; color: var(--text-primary); }
+
+  /* Forms */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 11px; font-family: var(--font-mono); color: var(--text-secondary); letter-spacing: .05em; }
+  input, select, textarea {
+    background: var(--bg3);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: var(--font-display);
+    transition: border-color .15s, background .15s;
+    outline: none;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: rgba(61,255,160,0.4);
+    background: var(--bg4);
+  }
+  select option { background: var(--bg3); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: var(--font-display);
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0c0f;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: #5fffc0; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border-color: var(--border-hi);
+  }
+  .btn-ghost:hover { background: var(--bg3); color: var(--text-primary); }
+  .btn-danger-ghost {
+    background: var(--danger-dim);
+    color: var(--danger);
+    border-color: rgba(255,92,92,0.25);
+  }
+
+  /* Section headers */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title { font-size: 15px; font-weight: 700; }
+  .section-sub { font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono); margin-top: 2px; }
+
+  /* Inventory rows */
+  .inv-row {
+    display: grid;
+    grid-template-columns: 1fr 90px 90px 90px 100px;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    transition: background .12s;
+  }
+  .inv-row:hover { background: var(--bg3); }
+  .inv-row:last-child { border-bottom: none; }
+  .inv-row.header {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text-tertiary);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .inv-row.header:hover { background: transparent; }
+  .fruit-name { font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+  .fruit-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Mini sparkline placeholder */
+  .sparkline {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 24px;
+  }
+  .spark-bar {
+    width: 4px;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: .5;
+  }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--bg3);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 260px;
+    animation: slideIn .25s cubic-bezier(.4,0,.2,1);
+    pointer-events: all;
+  }
+  .toast-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  @keyframes slideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes slideOut { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(20px); } }
+
+  /* Alert card */
+  .alert-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    border: 1px solid;
+  }
+  .alert-card.danger { background: var(--danger-dim); border-color: rgba(255,92,92,0.2); }
+  .alert-card.warn { background: var(--warn-dim); border-color: rgba(255,179,64,0.2); }
+  .alert-card.ok { background: var(--accent-dim); border-color: rgba(61,255,160,0.2); }
+
+  /* Progress bar */
+  .prog-wrap { height: 4px; background: var(--bg4); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .prog-fill { height: 100%; border-radius: 99px; transition: width .4s; }
+
+  /* Hamburger */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border-hi);
+    background: var(--bg2);
+  }
+  .hamburger span { display: block; width: 18px; height: 2px; background: var(--text-secondary); border-radius: 1px; transition: all .2s; }
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 99; }
+
+  /* Charts fake */
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 100px;
+    padding: 8px 0;
+  }
+  .chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .chart-bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    background: var(--accent);
+    opacity: .7;
+    transition: opacity .15s;
+  }
+  .chart-bar:hover { opacity: 1; }
+  .chart-bar.secondary { background: var(--info); }
+  .chart-label { font-size: 9px; color: var(--text-tertiary); font-family: var(--font-mono); }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    nav { transform: translateX(-100%); }
+    nav.open { transform: translateX(0); }
+    .overlay.open { display: block; }
+    main { margin-left: 0; }
+    .hamburger { display: flex; }
+    .form-grid { grid-template-columns: 1fr; }
+    .inv-row { grid-template-columns: 1fr 70px 70px 80px; }
+    .inv-row .hide-mobile { display: none; }
+    .page { padding: 16px; }
+    .topbar { padding: 12px 16px; }
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* Grid 2 cols */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Admin lock */
+  .admin-lock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+    gap: 14px;
+  }
+  .lock-icon {
+    width: 56px; height: 56px;
+    background: var(--danger-dim);
+    border: 1px solid rgba(255,92,92,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+
+  /* donut */
+  .donut-wrap { display: flex; align-items: center; gap: 20px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .number-input-row { display: flex; align-items: center; gap: 6px; }
+  .number-input-row input { flex: 1; }
+  .num-btn {
+    width: 34px; height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border-hi);
+    background: var(--bg3);
+    color: var(--text-primary);
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .12s;
+  }
+  .num-btn:hover { background: var(--bg4); }
+
+  .total-display {
+    background: var(--bg3);
+    border: 1px solid var(--accent-mid);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .total-display-label { font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono); }
+  .total-display-val { font-size: 22px; font-weight: 800; color: var(--accent); }
+
+  .step-dots { display: flex; gap: 6px; margin-bottom: 20px; }
+  .step-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--bg4); }
+  .step-dot.done { background: var(--accent); }
+
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .scrollable { max-height: calc(100vh - 140px); overflow-y: auto; }
+  .scrollable::-webkit-scrollbar { width: 4px; }
+  .scrollable::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- OVERLAY MOBILE -->
+<div class="overlay" id="overlay" onclick="closeMobileNav()"></div>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="nav-logo">
+    <div class="nav-logo-mark">Cosecha</div>
+    <div class="nav-logo-sub">ERP Agrícola · Demo v1.0</div>
+  </div>
+
+  <div class="role-toggle">
+    <button class="role-btn active" id="role-admin" onclick="setRole('admin')">Admin</button>
+    <button class="role-btn" id="role-op" onclick="setRole('operador')">Operador</button>
+  </div>
+
+  <div class="nav-section">Principal</div>
+  <div class="nav-item active" onclick="goTo('dashboard')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </div>
+  <div class="nav-item" onclick="goTo('inventario')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7H4a1 1 0 00-1 1v10a1 1 0 001 1h16a1 1 0 001-1V8a1 1 0 00-1-1z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+    Inventario
+    <span class="nav-badge" id="inv-badge" style="display:none">1</span>
+  </div>
+
+  <div class="nav-section">Operaciones</div>
+  <div class="nav-item" onclick="goTo('compras')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 5h11M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/></svg>
+    Compra proveedor
+  </div>
+  <div class="nav-item" onclick="goTo('ventas')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    Venta cliente
+  </div>
+
+  <div class="nav-section">Finanzas</div>
+  <div class="nav-item" id="nav-contabilidad" onclick="goTo('contabilidad')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2z"/><path d="M12 6v6l4 2"/></svg>
+    Contabilidad
+    <span class="nav-badge" style="background:var(--warn); color:#000">2</span>
+  </div>
+
+  <div class="nav-footer">
+    <div class="nav-user">
+      <div class="nav-avatar" id="nav-avatar">A</div>
+      <div>
+        <div class="nav-user-name" id="nav-name">Admin</div>
+        <div class="nav-user-role" id="nav-role">Administrador</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toasts"></div>
+
+<!-- MAIN -->
+<main>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="hamburger" onclick="openMobileNav()">
+        <span></span><span></span><span></span>
+      </div>
+      <div>
+        <div class="topbar-title" id="page-title">Dashboard</div>
+        <div class="topbar-sub" id="page-sub">Viernes 29 mayo, 2026</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="chip chip-ok" id="status-chip">● Sistema activo</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       PAGE: DASHBOARD
+  ══════════════════════════════════════════════ -->
+  <div class="page active scrollable" id="page-dashboard">
+    <div class="metrics-grid">
+      <div class="metric-card green">
+        <div class="metric-label">Ventas hoy</div>
+        <div class="metric-value">$8,400</div>
+        <div class="metric-sub">↑ 12% vs ayer</div>
+      </div>
+      <div class="metric-card blue">
+        <div class="metric-label">Compras hoy</div>
+        <div class="metric-value">$3,200</div>
+        <div class="metric-sub">2 proveedores</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">Por cobrar</div>
+        <div class="metric-value">$12,400</div>
+        <div class="metric-sub">4 clientes</div>
+      </div>
+      <div class="metric-card red">
+        <div class="metric-label">Por pagar</div>
+        <div class="metric-value">$8,200</div>
+        <div class="metric-sub">⚠ 2 urgentes</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="card-title">Ventas esta semana (MXN)</div>
+        <div class="chart-bars">
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:40%"></div><div class="chart-label">L</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:65%"></div><div class="chart-label">M</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:50%"></div><div class="chart-label">X</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:80%"></div><div class="chart-label">J</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:100%"></div><div class="chart-label">V</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar secondary" style="height:30%;opacity:.3"></div><div class="chart-label">S</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar secondary" style="height:0%;opacity:.3"></div><div class="chart-label">D</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Distribución por fruta</div>
+        <div style="margin-top:8px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:var(--text-secondary)">Zarzamora</span><span style="color:var(--accent);font-weight:600">48%</span></div>
+          <div class="prog-wrap"><div class="prog-fill" style="width:48%;background:var(--accent)"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin:10px 0 4px;"><span style="color:var(--text-secondary)">Frambuesa</span><span style="color:var(--info);font-weight:600">31%</span></div>
+          <div class="prog-wrap"><div class="prog-fill" style="width:31%;background:var(--info)"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin:10px 0 4px;"><span style="color:var(--text-secondary)">Arándano</span><span style="color:var(--warn);font-weight:600">21%</span></div>
+          <div class="prog-wrap"><div class="prog-fill" style="width:21%;background:var(--warn)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Últimos movimientos</div>
+          <div class="section-sub">Ventas y compras del día</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Hora</th><th>Tipo</th><th>Contraparte</th><th>Fruta</th><th>Monto</th><th>Estado</th>
+          </tr></thead>
+          <tbody id="dashboard-movements">
+            <tr><td class="td-strong" style="font-family:var(--font-mono);font-size:12px;">09:14</td><td><span class="chip chip-ok">Venta</span></td><td>Dist. Martínez</td><td>Zarzamora 50kg</td><td class="td-strong">$2,250</td><td><span class="chip chip-purple">Crédito</span></td></tr>
+            <tr><td class="td-strong" style="font-family:var(--font-mono);font-size:12px;">10:32</td><td><span class="chip chip-info">Compra</span></td><td>Prov. Ramírez</td><td>Frambuesa 80kg</td><td class="td-strong">$3,200</td><td><span class="chip chip-ok">Pagado</span></td></tr>
+            <tr><td class="td-strong" style="font-family:var(--font-mono);font-size:12px;">11:55</td><td><span class="chip chip-ok">Venta</span></td><td>Mercado Cosecha</td><td>Arándano 30kg</td><td class="td-strong">$1,800</td><td><span class="chip chip-purple">Crédito</span></td></tr>
+            <tr><td class="td-strong" style="font-family:var(--font-mono);font-size:12px;">14:08</td><td><span class="chip chip-ok">Venta</span></td><td>Fresh Market</td><td>Zarzamora 100kg</td><td class="td-strong">$4,350</td><td><span class="chip chip-ok">Contado</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       PAGE: INVENTARIO
+  ══════════════════════════════════════════════ -->
+  <div class="page scrollable" id="page-inventario">
+    <div class="metrics-grid">
+      <div class="metric-card green">
+        <div class="metric-label">Total Clams</div>
+        <div class="metric-value" id="total-clams">500</div>
+        <div class="metric-sub">Todas las frutas</div>
+      </div>
+      <div class="metric-card blue">
+        <div class="metric-label">Total Cartons</div>
+        <div class="metric-value" id="total-cartons">96</div>
+        <div class="metric-sub">Todas las frutas</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">Alertas activas</div>
+        <div class="metric-value" id="alert-count">2</div>
+        <div class="metric-sub">Bajo umbral</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Existencias de empaque</div>
+          <div class="section-sub">Actualizado automáticamente con cada venta</div>
+        </div>
+        <button class="btn btn-ghost" onclick="showNewViajeModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Nuevo viaje
+        </button>
+      </div>
+      <div class="inv-row header">
+        <span>Fruta</span>
+        <span>Hay</span>
+        <span>+ Entradas</span>
+        <span>Total Clams</span>
+        <span class="hide-mobile">Cartons · Estado</span>
+      </div>
+      <div id="inv-rows"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Historial de movimientos recientes</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fecha/Hora</th><th>Fruta</th><th>Tipo</th><th>Clams</th><th>Cartons</th><th>Usuario</th></tr></thead>
+          <tbody id="hist-rows">
+            <tr><td style="font-family:var(--font-mono);font-size:11px;">Hoy 09:14</td><td>Zarzamora</td><td><span class="chip chip-danger" style="font-size:10px;">Salida</span></td><td>-80</td><td>-16</td><td>Juan (Op.)</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:11px;">Hoy 08:00</td><td>Frambuesa</td><td><span class="chip chip-ok" style="font-size:10px;">Entrada</span></td><td>+20</td><td>+4</td><td>Juan (Op.)</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:11px;">Ayer 17:30</td><td>Arándano</td><td><span class="chip chip-danger" style="font-size:10px;">Salida</span></td><td>-30</td><td>-6</td><td>María (Op.)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       PAGE: COMPRAS
+  ══════════════════════════════════════════════ -->
+  <div class="page scrollable" id="page-compras">
+    <div class="grid-2" style="margin-bottom:16px; align-items:start;">
+      <div>
+        <div class="card">
+          <div class="section-header" style="margin-bottom:20px;">
+            <div>
+              <div class="section-title">Registrar compra</div>
+              <div class="section-sub">A proveedor</div>
+            </div>
+            <div class="step-dots">
+              <div class="step-dot done" id="cd1"></div>
+              <div class="step-dot" id="cd2"></div>
+              <div class="step-dot" id="cd3"></div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Proveedor</label>
+              <select id="c-proveedor" onchange="calcCompra()">
+                <option value="">Seleccionar...</option>
+                <option>Proveedor Ramírez</option>
+                <option>Proveedor Gómez</option>
+                <option>Proveedor López</option>
+                <option>Rancho El Fresno</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tipo de fruta</label>
+              <select id="c-fruta" onchange="calcCompra()">
+                <option value="">Seleccionar...</option>
+                <option>Zarzamora</option>
+                <option>Frambuesa</option>
+                <option>Arándano</option>
+                <option>Mora azul</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Cantidad (kg)</label>
+              <div class="number-input-row">
+                <button class="num-btn" onclick="adjustNum('c-cantidad',-10)">−</button>
+                <input type="number" id="c-cantidad" value="50" min="1" step="10" oninput="calcCompra()">
+                <button class="num-btn" onclick="adjustNum('c-cantidad',10)">+</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Precio por kg (MXN)</label>
+              <div class="number-input-row">
+                <button class="num-btn" onclick="adjustNum('c-precio',-5)">−</button>
+                <input type="number" id="c-precio" value="42" min="1" step="5" oninput="calcCompra()">
+                <button class="num-btn" onclick="adjustNum('c-precio',5)">+</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Condición de pago</label>
+              <select id="c-pago" onchange="toggleCreditDays('c-dias', this)">
+                <option value="credito">Crédito</option>
+                <option value="contado">Contado</option>
+              </select>
+            </div>
+            <div class="form-group" id="c-dias-wrap">
+              <label>Días de crédito</label>
+              <select id="c-dias">
+                <option>1 día</option>
+                <option>2 días</option>
+                <option selected>7 días</option>
+                <option>15 días</option>
+                <option>30 días</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Notas (opcional)</label>
+              <input type="text" id="c-notas" placeholder="Lote, frescura, observaciones...">
+            </div>
+          </div>
+          <div class="total-display" style="margin-bottom:16px;">
+            <div>
+              <div class="total-display-label">Total de la compra</div>
+              <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px;" id="c-pago-label">Crédito · 7 días</div>
+            </div>
+            <div class="total-display-val" id="c-total">$2,100</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost" onclick="clearCompra()">Limpiar</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="registrarCompra()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+              Registrar compra
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title">Compras registradas hoy</div>
+          <div id="compras-list">
+            <div class="alert-card ok">
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:600;color:var(--text-primary);">Prov. Ramírez</div>
+                <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">Frambuesa · 80kg · $3,200</div>
+              </div>
+              <span class="chip chip-ok">Pagado</span>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <div class="card-title">Proveedores con saldo</div>
+          <div class="alert-card danger" style="margin-top:8px;">
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--danger);">Prov. Ramírez</div><div style="font-size:11px;color:var(--text-secondary);">$3,400 · Vence HOY</div></div>
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;">Pagar</button>
+          </div>
+          <div class="alert-card warn">
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--warn);">Prov. Gómez</div><div style="font-size:11px;color:var(--text-secondary);">$2,800 · 2 días</div></div>
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;">Pagar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       PAGE: VENTAS
+  ══════════════════════════════════════════════ -->
+  <div class="page scrollable" id="page-ventas">
+    <div class="grid-2" style="margin-bottom:16px;align-items:start;">
+      <div>
+        <div class="card">
+          <div class="section-header" style="margin-bottom:20px;">
+            <div>
+              <div class="section-title">Registrar venta</div>
+              <div class="section-sub">A cliente</div>
+            </div>
+            <div class="step-dots">
+              <div class="step-dot done"></div>
+              <div class="step-dot done"></div>
+              <div class="step-dot"></div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Cliente</label>
+              <select id="v-cliente" onchange="calcVenta()">
+                <option value="">Seleccionar...</option>
+                <option>Distribuidora Martínez</option>
+                <option>Mercado La Cosecha</option>
+                <option>Fresh Market GDL</option>
+                <option>Superfruta Jalisco</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tipo de fruta</label>
+              <select id="v-fruta" onchange="calcVenta()">
+                <option value="">Seleccionar...</option>
+                <option>Zarzamora</option>
+                <option>Frambuesa</option>
+                <option>Arándano</option>
+                <option>Mora azul</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Cantidad (kg)</label>
+              <div class="number-input-row">
+                <button class="num-btn" onclick="adjustNum('v-cantidad',-10)">−</button>
+                <input type="number" id="v-cantidad" value="50" min="1" step="10" oninput="calcVenta()">
+                <button class="num-btn" onclick="adjustNum('v-cantidad',10)">+</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Precio por kg (MXN)</label>
+              <div class="number-input-row">
+                <button class="num-btn" onclick="adjustNum('v-precio',-5)">−</button>
+                <input type="number" id="v-precio" value="45" min="1" step="5" oninput="calcVenta()">
+                <button class="num-btn" onclick="adjustNum('v-precio',5)">+</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Clams utilizados</label>
+              <div class="number-input-row">
+                <button class="num-btn" onclick="adjustNum('v-clams',-10)">−</button>
+                <input type="number" id="v-clams" value="80" min="0" step="10" oninput="calcVenta()">
+                <button class="num-btn" onclick="adjustNum('v-clams',10)">+</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Cartons utilizados</label>
+              <div class="number-input-row">
+                <button class="num-btn" onclick="adjustNum('v-cartons',-2)">−</button>
+                <input type="number" id="v-cartons" value="16" min="0" step="2" oninput="calcVenta()">
+                <button class="num-btn" onclick="adjustNum('v-cartons',2)">+</button>
+              </div>
+            </div>
+            <div class="form-group full">
+              <label>Condición de pago</label>
+              <select id="v-pago" onchange="toggleCreditDays('v-dias', this)">
+                <option value="credito">Crédito (7 días)</option>
+                <option value="contado">Contado</option>
+              </select>
+            </div>
+          </div>
+          <div class="total-display" style="margin-bottom:16px;" id="v-stock-warning" style="display:none;">
+            <div>
+              <div class="total-display-label">Total de la venta</div>
+              <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px;" id="v-empaque-label">Descuenta: 80 Clams · 16 Cartons</div>
+            </div>
+            <div class="total-display-val" id="v-total">$2,250</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost" onclick="clearVenta()">Limpiar</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="registrarVenta()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+              Confirmar venta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title">Ventas registradas hoy</div>
+          <div id="ventas-list">
+            <div class="alert-card ok">
+              <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text-primary);">Dist. Martínez</div><div style="font-size:11px;color:var(--text-secondary);">Zarzamora 50kg · $2,250</div></div>
+              <span class="chip chip-purple">Crédito</span>
+            </div>
+            <div class="alert-card ok" style="margin-top:6px;">
+              <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text-primary);">Mercado Cosecha</div><div style="font-size:11px;color:var(--text-secondary);">Arándano 30kg · $1,800</div></div>
+              <span class="chip chip-purple">Crédito</span>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <div class="card-title">Empaque disponible</div>
+          <div style="margin-top:8px;" id="v-inv-preview"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       PAGE: CONTABILIDAD
+  ══════════════════════════════════════════════ -->
+  <div class="page scrollable" id="page-contabilidad">
+    <!-- ADMIN VIEW -->
+    <div id="contab-admin">
+      <div class="metrics-grid" style="margin-bottom:20px;">
+        <div class="metric-card green">
+          <div class="metric-label">Por cobrar total</div>
+          <div class="metric-value" id="total-cobrar">$12,400</div>
+          <div class="metric-sub">4 clientes</div>
+        </div>
+        <div class="metric-card red">
+          <div class="metric-label">Por pagar total</div>
+          <div class="metric-value" id="total-pagar">$8,200</div>
+          <div class="metric-sub">3 proveedores</div>
+        </div>
+        <div class="metric-card purple">
+          <div class="metric-label">Posición neta</div>
+          <div class="metric-value" id="posicion-neta">$4,200</div>
+          <div class="metric-sub">A favor</div>
+        </div>
+        <div class="metric-card amber">
+          <div class="metric-label">Pagos urgentes</div>
+          <div class="metric-value">2</div>
+          <div class="metric-sub">≤ 2 días</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;align-items:start;">
+        <div class="card">
+          <div class="section-header">
+            <div><div class="section-title">Clientes deudores</div><div class="section-sub">Cuentas por cobrar</div></div>
+          </div>
+          <div id="clientes-deudores"></div>
+        </div>
+        <div class="card">
+          <div class="section-header">
+            <div><div class="section-title">Pagos a proveedores</div><div class="section-sub">Cuentas por pagar</div></div>
+          </div>
+          <div id="proveedores-deuda"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Flujo de caja — últimos 7 días</div>
+        <div class="chart-bars" style="height:120px;">
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:55%"></div><div class="chart-label">L</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:70%"></div><div class="chart-label">M</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:45%"></div><div class="chart-label">X</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:90%"></div><div class="chart-label">J</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:100%"></div><div class="chart-label">V</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar secondary" style="height:20%;opacity:.4"></div><div class="chart-label">S</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar secondary" style="height:0%;opacity:.2"></div><div class="chart-label">D</div></div>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:8px;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-secondary);"><div style="width:10px;height:10px;border-radius:2px;background:var(--accent);opacity:.7;"></div>Cobros</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-secondary);"><div style="width:10px;height:10px;border-radius:2px;background:var(--info);opacity:.7;"></div>Pagos</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPERATOR LOCK -->
+    <div id="contab-lock" style="display:none;">
+      <div class="admin-lock">
+        <div class="lock-icon">🔒</div>
+        <div style="font-size:16px;font-weight:700;">Acceso restringido</div>
+        <div style="font-size:13px;color:var(--text-secondary);max-width:280px;line-height:1.6;">Esta sección es solo para Administradores. Cambia el rol en el menú lateral para acceder.</div>
+        <button class="btn btn-ghost" onclick="setRole('admin');goTo('contabilidad')">
+          Ingresar como Admin ↗
+        </button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- NUEVO VIAJE MODAL (inline, no fixed) -->
+<div id="viaje-modal-bg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;">
+  <div style="background:var(--bg2);border:1px solid var(--border-hi);border-radius:var(--radius-lg);padding:24px;width:90%;max-width:420px;">
+    <div style="font-size:15px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+      Nuevo viaje de empaque
+      <button onclick="closeModal()" style="background:none;border:none;color:var(--text-secondary);font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Fruta</label>
+        <select id="m-fruta">
+          <option>Zarzamora</option><option>Frambuesa</option><option>Arándano</option><option>Mora azul</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Empaque</label>
+        <select id="m-tipo">
+          <option>Clam</option><option>Carton</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Cantidad</label>
+        <div class="number-input-row">
+          <button class="num-btn" onclick="adjustNum('m-cant',-10)">−</button>
+          <input type="number" id="m-cant" value="100" step="10" min="1">
+          <button class="num-btn" onclick="adjustNum('m-cant',10)">+</button>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label>Notas opcionales</label>
+        <input type="text" id="m-notas" placeholder="Proveedor, observación...">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="registrarViaje()">Registrar entrada</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let currentRole = 'admin';
+let inventory = [
+  { fruta: 'Zarzamora', color: '#3dffa0', hay: 200, entradas: 40, clams: 240, cartons: 48, warnC: 80, dangerC: 40 },
+  { fruta: 'Frambuesa', color: '#5ca8ff', hay: 60,  entradas: 20, clams: 80,  cartons: 12, warnC: 60, dangerC: 30 },
+  { fruta: 'Arándano',  color: '#ffb340', hay: 150, entradas: 0,  clams: 150, cartons: 30, warnC: 60, dangerC: 30 },
+  { fruta: 'Mora azul', color: '#a78bfa', hay: 30,  entradas: 0,  clams: 30,  cartons: 6,  warnC: 60, dangerC: 30 },
+];
+
+let debtors = [
+  { name: 'Dist. Martínez',    amount: 4800, days: 4,  invoices: 3 },
+  { name: 'Mercado La Cosecha',amount: 7600, days: 2,  invoices: 1 },
+  { name: 'Fresh Market GDL',  amount: 1200, days: 10, invoices: 1 },
+  { name: 'Superfruta Jalisco',amount: 800,  days: 1,  invoices: 1 },
+];
+
+let suppliers = [
+  { name: 'Prov. Ramírez', amount: 3400, daysLeft: 0 },
+  { name: 'Prov. Gómez',   amount: 2800, daysLeft: 2 },
+  { name: 'Prov. López',   amount: 2000, daysLeft: 5 },
+];
+
+// ── NAVIGATION ──
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+
+  const items = document.querySelectorAll('.nav-item');
+  items.forEach(item => {
+    if (item.getAttribute('onclick') && item.getAttribute('onclick').includes("'" + page + "'")) {
+      item.classList.add('active');
+    }
+  });
+
+  const titles = {
+    dashboard: ['Dashboard', 'Resumen del día'],
+    inventario: ['Inventario de empaque', 'Clams y Cartons por tipo de fruta'],
+    compras: ['Registrar compra', 'A proveedor'],
+    ventas: ['Registrar venta', 'A cliente'],
+    contabilidad: ['Contabilidad', 'Solo Administrador'],
+  };
+  if (titles[page]) {
+    document.getElementById('page-title').textContent = titles[page][0];
+    document.getElementById('page-sub').textContent = titles[page][1];
+  }
+
+  if (page === 'contabilidad') renderContabilidad();
+  if (page === 'inventario') renderInventario();
+  if (page === 'ventas') renderVentaInvPreview();
+  closeMobileNav();
+}
+
+// ── ROLE ──
+function setRole(role) {
+  currentRole = role;
+  document.getElementById('role-admin').classList.toggle('active', role === 'admin');
+  document.getElementById('role-op').classList.toggle('active', role === 'operador');
+  const name = role === 'admin' ? 'Admin' : 'Operador';
+  document.getElementById('nav-name').textContent = role === 'admin' ? 'Administrador' : 'Juan Operador';
+  document.getElementById('nav-role').textContent = role === 'admin' ? 'Administrador' : 'Operador';
+  document.getElementById('nav-avatar').textContent = role === 'admin' ? 'A' : 'J';
+
+  const contabItem = document.getElementById('nav-contabilidad');
+  contabItem.style.opacity = role === 'admin' ? '1' : '0.4';
+
+  const page = document.querySelector('.page.active');
+  if (page && page.id === 'page-contabilidad') renderContabilidad();
+  showToast(role === 'admin' ? 'Sesión Admin activa' : 'Sesión Operador activa', role === 'admin' ? 'green' : 'blue');
+}
+
+// ── MOBILE NAV ──
+function openMobileNav() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+function closeMobileNav() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ── INVENTORY ──
+function renderInventario() {
+  const container = document.getElementById('inv-rows');
+  container.innerHTML = '';
+  let alerts = 0;
+  let totalC = 0, totalK = 0;
+
+  inventory.forEach(item => {
+    const isWarn = item.clams <= item.warnC && item.clams > item.dangerC;
+    const isDanger = item.clams <= item.dangerC;
+    if (isWarn || isDanger) alerts++;
+    totalC += item.clams;
+    totalK += item.cartons;
+
+    const statusChip = isDanger
+      ? '<span class="chip chip-danger">Crítico</span>'
+      : isWarn ? '<span class="chip chip-warn">Bajo</span>'
+      : '<span class="chip chip-ok">OK</span>';
+
+    container.innerHTML += `
+      <div class="inv-row">
+        <div class="fruit-name">
+          <div class="fruit-dot" style="background:${item.color}"></div>
+          ${item.fruta}
+        </div>
+        <span style="color:var(--text-secondary);font-family:var(--font-mono)">${item.hay}</span>
+        <span style="color:var(--accent);font-family:var(--font-mono)">+${item.entradas}</span>
+        <span style="font-weight:700;color:${isDanger?'var(--danger)':isWarn?'var(--warn)':'var(--text-primary)'};font-family:var(--font-mono)">${item.clams}</span>
+        <div class="hide-mobile" style="display:flex;align-items:center;gap:8px;">
+          <span style="font-family:var(--font-mono);color:var(--text-secondary)">${item.cartons}</span>
+          ${statusChip}
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('total-clams').textContent = totalC;
+  document.getElementById('total-cartons').textContent = totalK;
+  document.getElementById('alert-count').textContent = alerts;
+  const badge = document.getElementById('inv-badge');
+  badge.style.display = alerts > 0 ? '' : 'none';
+  badge.textContent = alerts;
+}
+
+// ── CONTABILIDAD ──
+function renderContabilidad() {
+  const isAdmin = currentRole === 'admin';
+  document.getElementById('contab-admin').style.display = isAdmin ? '' : 'none';
+  document.getElementById('contab-lock').style.display = isAdmin ? 'none' : '';
+  if (!isAdmin) return;
+
+  const dcont = document.getElementById('clientes-deudores');
+  dcont.innerHTML = '';
+  debtors.forEach(d => {
+    const cls = d.days <= 1 ? 'danger' : d.days <= 3 ? 'warn' : 'ok';
+    dcont.innerHTML += `
+      <div class="alert-card ${cls}" style="margin-bottom:6px;">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600;color:var(--text-primary)">${d.name}</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">$${d.amount.toLocaleString()} · ${d.invoices} entrega(s) · Hace ${d.days} día(s)</div>
+        </div>
+        <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;" onclick="registrarPago('${d.name}')">Cobrar</button>
+      </div>`;
+  });
+
+  const pcont = document.getElementById('proveedores-deuda');
+  pcont.innerHTML = '';
+  suppliers.forEach(s => {
+    const cls = s.daysLeft === 0 ? 'danger' : s.daysLeft <= 2 ? 'warn' : 'ok';
+    const dayLabel = s.daysLeft === 0 ? 'Vence HOY' : `${s.daysLeft} día(s)`;
+    pcont.innerHTML += `
+      <div class="alert-card ${cls}" style="margin-bottom:6px;">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600;color:var(--text-primary)">${s.name}</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">$${s.amount.toLocaleString()} · ${dayLabel}</div>
+        </div>
+        <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;" onclick="registrarPagoProveedor('${s.name}')">Pagar</button>
+      </div>`;
+  });
+
+  const totalCobrar = debtors.reduce((a,d) => a + d.amount, 0);
+  const totalPagar = suppliers.reduce((a,s) => a + s.amount, 0);
+  document.getElementById('total-cobrar').textContent = '$' + totalCobrar.toLocaleString();
+  document.getElementById('total-pagar').textContent = '$' + totalPagar.toLocaleString();
+  const neta = totalCobrar - totalPagar;
+  document.getElementById('posicion-neta').textContent = '$' + Math.abs(neta).toLocaleString();
+}
+
+function registrarPago(name) {
+  const idx = debtors.findIndex(d => d.name === name);
+  if (idx > -1) {
+    const amount = debtors[idx].amount;
+    debtors.splice(idx, 1);
+    showToast(`Pago de $${amount.toLocaleString()} registrado — ${name}`, 'green');
+    renderContabilidad();
+  }
+}
+
+function registrarPagoProveedor(name) {
+  const idx = suppliers.findIndex(s => s.name === name);
+  if (idx > -1) {
+    const amount = suppliers[idx].amount;
+    suppliers.splice(idx, 1);
+    showToast(`Pago a ${name} registrado — $${amount.toLocaleString()}`, 'green');
+    renderContabilidad();
+  }
+}
+
+// ── COMPRAS ──
+function calcCompra() {
+  const qty = parseFloat(document.getElementById('c-cantidad').value) || 0;
+  const precio = parseFloat(document.getElementById('c-precio').value) || 0;
+  const total = qty * precio;
+  document.getElementById('c-total').textContent = '$' + total.toLocaleString();
+  const pago = document.getElementById('c-pago').value;
+  const dias = document.getElementById('c-dias').value;
+  document.getElementById('c-pago-label').textContent = pago === 'contado' ? 'Pago de contado' : `Crédito · ${dias}`;
+  document.getElementById('cd2').classList.toggle('done', !!document.getElementById('c-proveedor').value && !!document.getElementById('c-fruta').value);
+  document.getElementById('cd3').classList.toggle('done', qty > 0 && precio > 0);
+}
+
+function toggleCreditDays(id, sel) {
+  const wrap = document.getElementById(id + '-wrap');
+  if (wrap) wrap.style.display = sel.value === 'credito' ? '' : 'none';
+}
+
+function registrarCompra() {
+  const proveedor = document.getElementById('c-proveedor').value;
+  const fruta = document.getElementById('c-fruta').value;
+  const qty = document.getElementById('c-cantidad').value;
+  const precio = document.getElementById('c-precio').value;
+  const pago = document.getElementById('c-pago').value;
+  if (!proveedor || !fruta) { showToast('Completa proveedor y fruta', 'warn'); return; }
+  const total = parseFloat(qty) * parseFloat(precio);
+  const chip = pago === 'contado' ? 'chip-ok' : 'chip-purple';
+  const chipLabel = pago === 'contado' ? 'Contado' : 'Crédito';
+  const list = document.getElementById('compras-list');
+  const el = document.createElement('div');
+  el.className = 'alert-card ok';
+  el.style.marginTop = '6px';
+  el.innerHTML = `<div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text-primary)">${proveedor}</div><div style="font-size:11px;color:var(--text-secondary)">${fruta} · ${qty}kg · $${total.toLocaleString()}</div></div><span class="chip ${chip}">${chipLabel}</span>`;
+  list.appendChild(el);
+
+  if (pago === 'credito') {
+    const dias = parseInt(document.getElementById('c-dias').value) || 7;
+    suppliers.push({ name: proveedor, amount: total, daysLeft: dias });
+    showToast(`Compra registrada — cuenta por pagar generada`, 'warn');
+  } else {
+    showToast(`Compra de $${total.toLocaleString()} registrada`, 'green');
+  }
+  clearCompra();
+  addMovement(new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}), 'Compra', proveedor, `${fruta} ${qty}kg`, total, pago === 'contado' ? 'Pagado' : 'Crédito');
+}
+
+function clearCompra() {
+  ['c-proveedor','c-fruta','c-notas'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('c-cantidad').value = 50;
+  document.getElementById('c-precio').value = 42;
+  document.getElementById('c-pago').value = 'credito';
+  document.getElementById('c-dias-wrap').style.display = '';
+  calcCompra();
+}
+
+// ── VENTAS ──
+function calcVenta() {
+  const qty = parseFloat(document.getElementById('v-cantidad').value) || 0;
+  const precio = parseFloat(document.getElementById('v-precio').value) || 0;
+  const clams = parseInt(document.getElementById('v-clams').value) || 0;
+  const cartons = parseInt(document.getElementById('v-cartons').value) || 0;
+  const total = qty * precio;
+  document.getElementById('v-total').textContent = '$' + total.toLocaleString();
+  document.getElementById('v-empaque-label').textContent = `Descuenta: ${clams} Clams · ${cartons} Cartons`;
+}
+
+function registrarVenta() {
+  const cliente = document.getElementById('v-cliente').value;
+  const fruta = document.getElementById('v-fruta').value;
+  const qty = document.getElementById('v-cantidad').value;
+  const precio = document.getElementById('v-precio').value;
+  const pago = document.getElementById('v-pago').value;
+  const clams = parseInt(document.getElementById('v-clams').value) || 0;
+  const cartons = parseInt(document.getElementById('v-cartons').value) || 0;
+  if (!cliente || !fruta) { showToast('Completa cliente y fruta', 'warn'); return; }
+
+  const idx = inventory.findIndex(i => i.fruta === fruta);
+  if (idx > -1) {
+    if (inventory[idx].clams < clams) {
+      showToast(`Stock insuficiente: solo ${inventory[idx].clams} Clams de ${fruta}`, 'warn');
+    }
+    inventory[idx].clams = Math.max(0, inventory[idx].clams - clams);
+    inventory[idx].cartons = Math.max(0, inventory[idx].cartons - cartons);
+  }
+
+  const total = parseFloat(qty) * parseFloat(precio);
+  if (pago === 'credito') {
+    debtors.push({ name: cliente, amount: total, days: 0, invoices: 1 });
+  }
+
+  const list = document.getElementById('ventas-list');
+  const el = document.createElement('div');
+  el.className = 'alert-card ok';
+  el.style.marginTop = '6px';
+  const chip = pago === 'contado' ? 'chip-ok' : 'chip-purple';
+  const chipLabel = pago === 'contado' ? 'Contado' : 'Crédito';
+  el.innerHTML = `<div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text-primary)">${cliente}</div><div style="font-size:11px;color:var(--text-secondary)">${fruta} ${qty}kg · $${total.toLocaleString()}</div></div><span class="chip ${chip}">${chipLabel}</span>`;
+  list.appendChild(el);
+
+  showToast(`Venta registrada — ${clams} Clams descontados`, 'green');
+  addMovement(new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}), 'Venta', cliente, `${fruta} ${qty}kg`, total, chipLabel);
+
+  const histRows = document.getElementById('hist-rows');
+  const row = document.createElement('tr');
+  row.innerHTML = `<td style="font-family:var(--font-mono);font-size:11px;">Hoy ${new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}</td><td>${fruta}</td><td><span class="chip chip-danger" style="font-size:10px;">Salida</span></td><td>-${clams}</td><td>-${cartons}</td><td>${currentRole === 'admin' ? 'Admin' : 'Juan (Op.)'}</td>`;
+  histRows.prepend(row);
+
+  renderVentaInvPreview();
+  clearVenta();
+}
+
+function clearVenta() {
+  ['v-cliente','v-fruta'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('v-cantidad').value = 50;
+  document.getElementById('v-precio').value = 45;
+  document.getElementById('v-clams').value = 80;
+  document.getElementById('v-cartons').value = 16;
+  document.getElementById('v-pago').value = 'credito';
+  calcVenta();
+}
+
+function renderVentaInvPreview() {
+  const cont = document.getElementById('v-inv-preview');
+  if (!cont) return;
+  cont.innerHTML = '';
+  inventory.forEach(item => {
+    const isWarn = item.clams <= item.warnC;
+    const isDanger = item.clams <= item.dangerC;
+    const color = isDanger ? 'var(--danger)' : isWarn ? 'var(--warn)' : 'var(--accent)';
+    cont.innerHTML += `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;">
+      <span style="color:var(--text-secondary);display:flex;align-items:center;gap:6px;"><div style="width:6px;height:6px;border-radius:50%;background:${item.color};flex-shrink:0;"></div>${item.fruta}</span>
+      <span style="font-family:var(--font-mono);font-weight:600;color:${color}">${item.clams} Clams · ${item.cartons} K</span>
+    </div>`;
+  });
+}
+
+// ── MODAL NUEVO VIAJE ──
+function showNewViajeModal() {
+  document.getElementById('viaje-modal-bg').style.display = 'flex';
+}
+function closeModal() {
+  document.getElementById('viaje-modal-bg').style.display = 'none';
+}
+function registrarViaje() {
+  const fruta = document.getElementById('m-fruta').value;
+  const tipo = document.getElementById('m-tipo').value;
+  const cant = parseInt(document.getElementById('m-cant').value) || 0;
+  if (cant <= 0) { showToast('Ingresa una cantidad válida', 'warn'); return; }
+  const idx = inventory.findIndex(i => i.fruta === fruta);
+  if (idx > -1) {
+    if (tipo === 'Clam') { inventory[idx].entradas += cant; inventory[idx].clams += cant; }
+    else { inventory[idx].cartons += cant; }
+  }
+  closeModal();
+  showToast(`+${cant} ${tipo}s de ${fruta} registrados`, 'green');
+  renderInventario();
+}
+
+// ── HELPERS ──
+function adjustNum(id, delta) {
+  const el = document.getElementById(id);
+  const step = Math.abs(delta);
+  el.value = Math.max(parseFloat(el.min) || 0, (parseFloat(el.value) || 0) + delta);
+  el.dispatchEvent(new Event('input'));
+}
+
+function addMovement(hora, tipo, contraparte, fruta, monto, estado) {
+  const tbody = document.getElementById('dashboard-movements');
+  const chipClass = tipo === 'Venta' ? 'chip-ok' : 'chip-info';
+  const estChip = estado === 'Pagado' || estado === 'Contado' ? 'chip-ok' : 'chip-purple';
+  const row = document.createElement('tr');
+  row.innerHTML = `<td class="td-strong" style="font-family:var(--font-mono);font-size:12px;">${hora}</td><td><span class="chip ${chipClass}">${tipo}</span></td><td>${contraparte}</td><td>${fruta}</td><td class="td-strong">$${monto.toLocaleString()}</td><td><span class="chip ${estChip}">${estado}</span></td>`;
+  tbody.prepend(row);
+}
+
+function showToast(msg, type = 'green') {
+  const colors = { green: 'var(--accent)', warn: 'var(--warn)', blue: 'var(--info)', danger: 'var(--danger)' };
+  const wrap = document.getElementById('toasts');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<div class="toast-dot" style="background:${colors[type]||colors.green}"></div>${msg}`;
+  wrap.appendChild(toast);
+  setTimeout(() => { toast.style.animation = 'slideOut .25s forwards'; setTimeout(() => toast.remove(), 250); }, 3000);
+}
+
+// ── INIT ──
+renderInventario();
+renderContabilidad();
+calcCompra();
+calcVenta();
+renderVentaInvPreview();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+
+<h2 class="sr-only">Calculadora interactiva del punto de reorden de empaque para Frambuesa</h2>
+<style>
+  .reo-shell { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 14px; }
+  .reo-card { background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 18px 20px; margin-bottom: 10px; }
+  .reo-label { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 5px; display: block; }
+  .slider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .slider-row input[type=range] { flex: 1; }
+  .slider-val { font-size: 14px; font-weight: 500; color: var(--color-text-primary); min-width: 48px; text-align: right; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 14px 0; }
+  .metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; }
+  .metric-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .metric-val { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+  .metric-unit { font-size: 11px; color: var(--color-text-secondary); }
+  .verdict { border-radius: var(--border-radius-md); padding: 12px 14px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .verdict-ok { background: var(--color-background-success); color: var(--color-text-success); }
+  .verdict-warn { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .verdict-danger { background: var(--color-background-danger); color: var(--color-text-danger); }
+  .bar-wrap { height: 12px; background: var(--color-background-secondary); border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width .3s, background .3s; }
+  .bar-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--color-text-tertiary); }
+  .reorder-marker { position: relative; margin-top: 6px; }
+  .divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 14px 0; }
+  .rule-row { display: flex; justify-content: space-between; align-items: baseline; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+  .rule-row:last-child { border-bottom: none; }
+  .rule-key { color: var(--color-text-secondary); }
+  .rule-val { font-weight: 500; color: var(--color-text-primary); }
+  .btn-ask { width: 100%; padding: 9px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-primary); font-size: 13px; cursor: pointer; margin-top: 8px; }
+  .btn-ask:hover { background: var(--color-background-secondary); }
+</style>
+
+<div class="reo-shell">
+  <div class="reo-card">
+    <span class="reo-label" style="font-size:13px; font-weight:500; color:var(--color-text-primary); margin-bottom:12px; display:block;">
+      <i class="ti ti-settings-2" style="font-size:15px; vertical-align:-2px; margin-right:6px;" aria-hidden="true"></i>
+      Parámetros del negocio — Frambuesa
+    </span>
+
+    <label class="reo-label">Consumo diario de Clams (promedio de ventas)</label>
+    <div class="slider-row">
+      <input type="range" min="5" max="80" value="20" step="5" id="consumo" oninput="recalc()">
+      <span class="slider-val" id="consumo-val">20 clams/día</span>
+    </div>
+
+    <label class="reo-label">Días que tarda en llegar el pedido de empaque (lead time)</label>
+    <div class="slider-row">
+      <input type="range" min="1" max="7" value="2" step="1" id="leadtime" oninput="recalc()">
+      <span class="slider-val" id="lt-val">2 días</span>
+    </div>
+
+    <label class="reo-label">Stock de seguridad (días extra de colchón ante imprevistos)</label>
+    <div class="slider-row">
+      <input type="range" min="0" max="5" value="1" step="1" id="seguridad" oninput="recalc()">
+      <span class="slider-val" id="seg-val">1 día</span>
+    </div>
+  </div>
+
+  <div class="reo-card">
+    <div class="result-grid">
+      <div class="metric">
+        <div class="metric-label">Punto de reorden</div>
+        <div class="metric-val" id="reorder-pt">60</div>
+        <div class="metric-unit">Clams</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Stock actual</div>
+        <div class="metric-val" style="color:var(--color-text-warning);">80</div>
+        <div class="metric-unit">Clams</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Días restantes</div>
+        <div class="metric-val" id="dias-rest">4</div>
+        <div class="metric-unit">días</div>
+      </div>
+    </div>
+
+    <div class="bar-wrap">
+      <div class="bar-fill" id="bar" style="width:60%; background:var(--color-text-warning);"></div>
+    </div>
+    <div class="bar-labels">
+      <span>0</span>
+      <span id="bar-reorder-label">Reordenar en 60</span>
+      <span>200</span>
+    </div>
+
+    <div style="margin-top: 12px;">
+      <div class="verdict verdict-warn" id="verdict">
+        <i class="ti ti-alert-triangle" style="font-size:16px;" aria-hidden="true"></i>
+        <span id="verdict-text">Pide empaque pronto — tienes ~4 días antes de quedarte sin stock</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reo-card">
+    <span class="reo-label" style="font-size:13px; font-weight:500; color:var(--color-text-primary); margin-bottom:8px; display:block;">Fórmula aplicada</span>
+    <div class="rule-row"><span class="rule-key">Consumo diario</span><span class="rule-val" id="f-consumo">20 clams</span></div>
+    <div class="rule-row"><span class="rule-key">Lead time</span><span class="rule-val" id="f-lt">2 días</span></div>
+    <div class="rule-row"><span class="rule-key">Stock de seguridad</span><span class="rule-val" id="f-seg">1 día × 20 = 20 clams</span></div>
+    <div class="rule-row" style="padding-top:8px;">
+      <span class="rule-key" style="font-weight:500; color:var(--color-text-primary);">Punto de reorden</span>
+      <span class="rule-val" id="f-formula" style="color:var(--color-text-info);">(20 × 2) + 20 = 60 clams</span>
+    </div>
+  </div>
+
+  <button class="btn-ask" onclick="sendPrompt('¿Cómo configuro umbrales de alerta de inventario en el sistema para que me avise automáticamente?')">
+    ¿Cómo configuro esto como alerta automática en el sistema? ↗
+  </button>
+</div>
+
+<script>
+function recalc() {
+  const c = parseInt(document.getElementById('consumo').value);
+  const lt = parseInt(document.getElementById('leadtime').value);
+  const seg = parseInt(document.getElementById('seguridad').value);
+  const stock = 80;
+  const maxStock = 200;
+
+  document.getElementById('consumo-val').textContent = c + ' clams/día';
+  document.getElementById('lt-val').textContent = lt + ' día' + (lt > 1 ? 's' : '');
+  document.getElementById('seg-val').textContent = seg + ' día' + (seg > 1 ? 's' : '');
+
+  const segClams = seg * c;
+  const reorder = (c * lt) + segClams;
+  const diasRest = Math.floor(stock / c);
+  const diasHastaReorder = stock > reorder ? Math.floor((stock - reorder) / c) : 0;
+
+  document.getElementById('reorder-pt').textContent = reorder;
+  document.getElementById('dias-rest').textContent = diasRest;
+  document.getElementById('bar-reorder-label').textContent = 'Reordenar en ' + reorder;
+
+  const pct = Math.min(100, Math.round((stock / maxStock) * 100));
+  const bar = document.getElementById('bar');
+  bar.style.width = pct + '%';
+
+  const verdict = document.getElementById('verdict');
+  const vtext = document.getElementById('verdict-text');
+
+  if (stock <= reorder && stock > 0) {
+    bar.style.background = 'var(--color-text-danger)';
+    verdict.className = 'verdict verdict-danger';
+    verdict.querySelector('i').className = 'ti ti-alert-circle';
+    vtext.textContent = '¡Pide empaque YA! El stock (' + stock + ') ya está por debajo del punto de reorden (' + reorder + ')';
+  } else if (diasHastaReorder <= 2) {
+    bar.style.background = 'var(--color-text-warning)';
+    verdict.className = 'verdict verdict-warn';
+    verdict.querySelector('i').className = 'ti ti-alert-triangle';
+    vtext.textContent = 'Pide empaque pronto — tienes ~' + diasRest + ' días antes de quedarte sin stock';
+  } else {
+    bar.style.background = 'var(--color-text-success)';
+    verdict.className = 'verdict verdict-ok';
+    verdict.querySelector('i').className = 'ti ti-circle-check';
+    vtext.textContent = 'Stock suficiente por ahora. Reordena cuando baje a ' + reorder + ' clams (~' + diasHastaReorder + ' días)';
+  }
+
+  document.getElementById('f-consumo').textContent = c + ' clams';
+  document.getElementById('f-lt').textContent = lt + ' día' + (lt > 1 ? 's' : '');
+  document.getElementById('f-seg').textContent = seg + ' día' + (seg > 1 ? 's' : '') + ' × ' + c + ' = ' + segClams + ' clams';
+  document.getElementById('f-formula').textContent = '(' + c + ' × ' + lt + ') + ' + segClams + ' = ' + reorder + ' clams';
+}
+recalc();
+</script>
